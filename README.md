@@ -4,8 +4,6 @@ Track HomePod temperature and relative humidity on a Mac. A Python logger runs a
 
 ![HomePod Climate dashboard showing temperature and relative humidity over 24 hours](docs/dashboard.png)
 
-*The dashboard preview uses simulated readings.*
-
 ## Quick start
 
 1. Check that your HomePod shows both readings in Apple Home on your Mac. The logger requires `/usr/bin/python3` and `/usr/bin/shortcuts`.
