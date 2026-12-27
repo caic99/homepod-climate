@@ -26,6 +26,30 @@ The existing **HomePod Climate** shortcut reads temperature and relative humidit
 
 The user LaunchAgent samples at startup and every five minutes while logged in and awake. Failed checks leave gaps. The dashboard refreshes every 30 seconds. There is no historical backfill. Readings are timestamped at collection, and Apple Home may return cached sensor values.
 
+## Architecture
+
+The Mac collects readings even when the browser is closed. Opening or refreshing the dashboard reads the saved history without running the shortcut again.
+
+```mermaid
+flowchart TD
+    pod["HomePod sensors"] --> home["Apple Home"]
+    home -->|Temperature and humidity| shortcut["HomePod Climate shortcut"]
+    agent["macOS LaunchAgent"] -.-> service
+
+    subgraph service["Python service · climate.py"]
+        collector["Collector"] -->|Timestamped readings| db[("SQLite history")]
+        collector -->|Last check and error| api["Local HTTP API"]
+        db -->|Selected time range| api
+    end
+
+    collector -.->|Runs every 5 minutes| shortcut
+    shortcut -->|Two lines of text| collector
+    api -->|JSON response| dashboard["Browser dashboard"]
+    dashboard -->|Download selected range| csv["CSV file"]
+```
+
+The LaunchAgent starts and supervises the Python service. The dashboard polls `/api/readings` every 30 seconds. A failed sensor read updates the status and leaves a gap in the history.
+
 ## Read the local API
 
 ```sh
