@@ -10,6 +10,9 @@ Track HomePod temperature and relative humidity on a Mac. A Python logger runs a
 
 1. Check that your HomePod shows both readings in Apple Home on your Mac. The logger requires `/usr/bin/python3` and `/usr/bin/shortcuts`.
 2. In Shortcuts, create **HomePod Climate**. Add two **Get State** actions for the same HomePod. Select **Current Temperature**, then **Current Relative Humidity**.
+
+   ![Shortcuts workflow showing the temperature and humidity actions followed by Stop and Output with each result on its own line](docs/shortcut.png)
+
 3. Add **Stop and Output**. Insert the first result, a line break and the second result using the variable picker. Run `shortcuts run "HomePod Climate" | cat` and confirm you get two values on separate lines.
 4. From the repository directory, run `./install.command`. This installs a per-user LaunchAgent and starts the logger. The [setup guide](http://127.0.0.1:18764/#setup) shows the shortcut layout.
 
