@@ -74,4 +74,8 @@ launchctl bootstrap "gui/$UID" "$HOME/Library/LaunchAgents/local.homepod.climate
 
 For a permanent stop, also move `~/Library/LaunchAgents/local.homepod.climate.plist` out of LaunchAgents. Run install.command from this folder to reinstall the source files and reload the service. It requires /usr/bin/python3 and leaves stored readings in place.
 
-Header photo from the [Apple Store](https://www.apple.com/shop/buy-homepod/homepod/white), white HomePod (2nd generation). The page includes the image for offline use.
+## License
+
+The project code and original documentation are licensed under the [MIT License](LICENSE).
+
+The [Apple HomePod product image](https://www.apple.com/shop/buy-homepod/homepod/white) embedded in the dashboard and shown in the screenshot is excluded from this license.
