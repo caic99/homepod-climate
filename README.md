@@ -1,0 +1,48 @@
+# HomePod Climate
+
+Track HomePod temperature and relative humidity on a Mac. A Python logger runs a shortcut every five minutes, saves readings in SQLite and serves interactive charts locally.
+
+## Quick start
+
+1. Check that your HomePod shows both readings in Apple Home on your Mac. The logger requires `/usr/bin/python3` and `/usr/bin/shortcuts`.
+2. In Shortcuts, create **HomePod Climate**. Add two **Get State** actions for the same HomePod. Select **Current Temperature**, then **Current Relative Humidity**.
+3. Add **Stop and Output**. Insert the first result, a line break and the second result using the variable picker. Run `shortcuts run "HomePod Climate" | cat` and confirm you get two values on separate lines.
+4. From the repository directory, run `./install.command`. This installs a per-user LaunchAgent and starts the logger. The [setup guide](http://127.0.0.1:18764/#setup) shows the shortcut layout.
+
+Create the shortcut with your own sensors. Exported shortcuts can include Apple Home identifiers and are excluded from this repository.
+
+## Dashboard
+
+[Open the dashboard](http://127.0.0.1:18764/) on the Mac running the logger. Hover or tap a chart to compare both readings. CSV exports contain the selected range in UTC. Charts show local time.
+
+The existing **HomePod Climate** shortcut reads temperature and relative humidity. Its final Stop and Output action returns those two variables on separate lines, in that order. To check it manually, run `shortcuts run "HomePod Climate" | cat`. A unitless temperature is interpreted as °C. Humidity is in percent.
+
+The user LaunchAgent samples at startup and every five minutes while logged in and awake. Failed checks leave gaps. The dashboard refreshes every 30 seconds. There is no historical backfill. Readings are timestamped at collection, and Apple Home may return cached sensor values.
+
+## Read the local API
+
+```sh
+curl -fsS 'http://127.0.0.1:18764/api/readings?hours=24'
+```
+
+The hours parameter accepts 1–8784. Each entry in rows is [Unix seconds, temperature °C, relative humidity %]. The latest field includes the newest saved reading even outside that window. The checked and error fields describe the most recent attempt.
+
+The unauthenticated API listens only on loopback. Other software and users on this Mac can access it. The SQLite file is kept at `~/Library/Application Support/HomePod Climate/history.sqlite3` without automatic expiry. Back up this file before moving Macs.
+
+## Manage the logger
+
+Stop and keep the history and shortcut.
+
+```sh
+launchctl bootout "gui/$UID/local.homepod.climate"
+```
+
+Resume manually or log back in.
+
+```sh
+launchctl bootstrap "gui/$UID" "$HOME/Library/LaunchAgents/local.homepod.climate.plist"
+```
+
+For a permanent stop, also move `~/Library/LaunchAgents/local.homepod.climate.plist` out of LaunchAgents. Run install.command from this folder to reinstall the source files and reload the service. It requires /usr/bin/python3 and leaves stored readings in place.
+
+Header photo from the [Apple Store](https://www.apple.com/shop/buy-homepod/homepod/white), white HomePod (2nd generation). The page includes the image for offline use.
